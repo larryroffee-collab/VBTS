@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>视触觉情报站 · Visuotactile Radar</title>
+<style>
+  /* ============ 配色：改这 6 个变量就能换整站色调 ============ */
+  :root{
+    --bg:#0a0d0f;
+    --panel:#101619;
+    --panel2:#141c20;
+    --line:#1f2b31;
+    --text:#dbe6ea;
+    --dim:#7b8f99;
+    --accent:#2ee6b0;      /* 主色 */
+    --accent-soft:rgba(46,230,176,.12);
+    --warn:#f5a524;
+    --radius:14px;
+    --mono:ui-monospace,SFMono-Regular,"Cascadia Mono","Consolas",monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background-color:var(--bg);
+    background-image:
+      linear-gradient(rgba(46,230,176,.045) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(46,230,176,.045) 1px,transparent 1px);
+    background-size:40px 40px;
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:900px;margin:0 auto;padding:0 20px 80px}
+
+  /* ---------- 示例数据提示条 ---------- */
+  #demoBar{display:none;margin:16px 0 0;padding:10px 14px;border-radius:10px;
+    background:rgba(245,165,36,.12);border:1px solid rgba(245,165,36,.45);color:#ffd08a;font-size:13px}
+
+  /* ---------- 头部 ---------- */
+  header{padding:44px 0 26px;border-bottom:1px solid var(--line)}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:var(--accent);text-transform:uppercase}
+  h1{margin:10px 0 6px;font-size:30px;letter-spacing:.5px;font-weight:700}
+  h1 span{color:var(--accent)}
+  .sub{color:var(--dim);font-size:14px;margin:0}
+  .stats{display:flex;gap:26px;flex-wrap:wrap;margin-top:20px}
+  .stat b{display:block;font-family:var(--mono);font-size:22px;color:var(--text);line-height:1.3}
+  .stat i{font-style:normal;font-size:11px;color:var(--dim);letter-spacing:.1em}
+
+  /* ---------- 本周综述 ---------- */
+  .weekly{margin:26px 0 0;border:1px solid var(--line);border-radius:var(--radius);
+    background:linear-gradient(180deg,rgba(46,230,176,.06),rgba(16,22,25,.9));overflow:hidden}
+  .weekly summary{cursor:pointer;padding:14px 18px;font-size:14px;font-weight:600;list-style:none;
+    display:flex;align-items:center;gap:10px}
+  .weekly summary::-webkit-details-marker{display:none}
+  .weekly summary::after{content:"展开";margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--dim)}
+  .weekly[open] summary::after{content:"收起"}
+  .weekly .body{padding:0 18px 18px;font-size:14.5px;color:#c3d2d8;border-top:1px solid var(--line);white-space:pre-wrap}
+  .wtag{font-family:var(--mono);font-size:10px;color:var(--accent);border:1px solid rgba(46,230,176,.4);
+    padding:1px 6px;border-radius:4px}
+
+  /* ---------- 过滤条 ---------- */
+  .toolbar{position:sticky;top:0;z-index:9;background:rgba(10,13,15,.92);
+    backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin:26px 0 0;padding:12px 0}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .chip{font-size:12.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);
+    background:var(--panel);color:var(--dim);cursor:pointer;transition:.15s;white-space:nowrap}
+  .chip:hover{color:var(--text);border-color:#2c3d44}
+  .chip.on{background:var(--accent-soft);border-color:rgba(46,230,176,.55);color:var(--accent)}
+  .chip em{font-style:normal;font-family:var(--mono);font-size:11px;opacity:.7;margin-left:4px}
+  #q{margin-left:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;
+    color:var(--text);padding:6px 11px;font-size:13px;width:200px;outline:none}
+  #q:focus{border-color:rgba(46,230,176,.5)}
+
+  /* ---------- 时间轴 ---------- */
+  .daylabel{display:flex;align-items:center;gap:12px;margin:34px 0 14px;
+    font-family:var(--mono);font-size:12px;color:var(--dim);letter-spacing:.08em}
+  .daylabel::after{content:"";flex:1;height:1px;background:var(--line)}
+  .daylabel b{color:var(--accent);font-weight:600}
+
+  .card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px 20px 16px 24px;margin-bottom:14px;transition:.18s}
+  .card:hover{border-color:#2b3c43;transform:translateY(-1px)}
+  .card::before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:3px;border-radius:0 3px 3px 0;
+    background:var(--accent)}
+  .card[data-cat="funding"]::before{background:#f5a524}
+  .card[data-cat="product"]::before{background:#2ee6b0}
+  .card[data-cat="tech"]::before{background:#5b9dff}
+  .card[data-cat="partnership"]::before{background:#c084fc}
+  .card[data-cat="event"]::before{background:#64d2ff}
+  .card[data-cat="paper"]::before{background:#8899a6}
+
+  .meta{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:8px}
+  .cat{font-size:11px;padding:2px 8px;border-radius:5px;font-family:var(--mono);letter-spacing:.04em}
+  .cat.funding{background:rgba(245,165,36,.14);color:#f5a524}
+  .cat.product{background:rgba(46,230,176,.14);color:#2ee6b0}
+  .cat.tech{background:rgba(91,157,255,.14);color:#5b9dff}
+  .cat.partnership{background:rgba(192,132,252,.14);color:#c084fc}
+  .cat.event{background:rgba(100,210,255,.14);color:#64d2ff}
+  .cat.paper{background:rgba(136,153,166,.14);color:#9fb0ba}
+  .co{font-size:12.5px;color:var(--text);font-weight:600}
+  .conf{font-size:10.5px;font-family:var(--mono);padding:1px 6px;border-radius:4px;
+    border:1px solid var(--line);color:var(--dim)}
+  .conf.ok{color:#2ee6b0;border-color:rgba(46,230,176,.35)}
+  .conf.warn{color:var(--warn);border-color:rgba(245,165,36,.35)}
+
+  .card h3{margin:0 0 8px;font-size:17px;line-height:1.5;font-weight:650}
+  .card p.sum{margin:0 0 10px;font-size:14.5px;color:#c3d2d8}
+  .why{font-size:13.5px;color:#a9bcc4;border-left:2px solid rgba(46,230,176,.35);
+    padding:6px 0 6px 12px;margin:0 0 12px;background:rgba(46,230,176,.04)}
+  .why b{color:var(--accent);font-weight:600}
+  .kv{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+  .kv span{font-family:var(--mono);font-size:11.5px;background:var(--panel2);border:1px solid var(--line);
+    border-radius:5px;padding:2px 7px;color:#a9bcc4}
+  .kv span i{font-style:normal;color:var(--dim)}
+  .foot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:12px;
+    border-top:1px dashed var(--line);padding-top:10px}
+  .foot a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(46,230,176,.3)}
+  .foot a:hover{border-bottom-color:var(--accent)}
+  .foot .tier{font-family:var(--mono);font-size:10px;color:var(--dim)}
+  .tags{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+  .tags u{text-decoration:none;font-size:11px;color:var(--dim)}
+
+  .empty{text-align:center;color:var(--dim);padding:60px 0;font-size:14px}
+  footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);
+    font-size:12px;color:#5d717a;line-height:1.9}
+  @media (max-width:640px){
+    h1{font-size:24px}.wrap{padding:0 14px 60px}
+    #q{margin-left:0;width:100%}
+    .card{padding:16px 16px 14px 20px}
+    .stats{gap:18px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="demoBar">当前为示例数据（demo）。接入每日定时任务后，把 <code>data.js</code> 里的 items 换成真实条目，这条提示会自动消失。</div>
+
+  <header>
+    <div class="eyebrow">Visuotactile Radar · Daily Digest</div>
+    <h1>视触觉<span>情报站</span></h1>
+    <p class="sub">全球视触觉 / 触觉传感 / 电子皮肤友商动态 · 商业投资 · 产品发布 · 技术突破 · 战略合作 · 讲座会议</p>
+    <div class="stats">
+      <div class="stat"><b id="sToday">0</b><i>今日条目</i></div>
+      <div class="stat"><b id="sWeek">0</b><i>近 7 天</i></div>
+      <div class="stat"><b id="sTotal">0</b><i>累计收录</i></div>
+      <div class="stat"><b id="sUpdated">--</b><i>最近更新</i></div>
+    </div>
+  </header>
+
+  <details class="weekly" id="weeklyBox" style="display:none">
+    <summary><span class="wtag">WEEKLY</span><span id="weeklyTitle">本周综述</span></summary>
+    <div class="body" id="weeklyBody"></div>
+  </details>
+
+  <div class="toolbar">
+    <div class="filters" id="filters">
+      <input id="q" type="search" placeholder="搜索公司 / 关键词…">
+    </div>
+  </div>
+
+  <main id="list"></main>
+
+  <footer>
+    数据说明：每条情报均附原始来源链接与置信度标注（已证实 / 单一来源 / 待核实）。摘要为内容索引，版权归原作者，请以原文为准。<br>
+    本站仅作行业技术跟踪，不构成任何投资建议。 · 由 WorkBuddy 每日定时任务驱动
+  </footer>
+</div>
+
+<!-- 数据源：把所有条目写在 data.js 里 -->
+<script src="./data.js"></script>
+<script>
+const CAT = {
+  funding:    {name:"商业投资"},
+  product:    {name:"产品发布"},
+  tech:       {name:"技术突破"},
+  partnership:{name:"战略合作"},
+  event:      {name:"讲座会议"},
+  paper:      {name:"论文专利"}
+};
+
+const D = (window.DIGEST && typeof window.DIGEST === "object") ? window.DIGEST : {items:[], weekly:null};
+const items = Array.isArray(D.items) ? D.items.slice() : [];
+let state = {cat:"all", q:""};
+
+/* ---------- 顶部统计 ---------- */
+function todayStr(){
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+function renderStats(){
+  const today = todayStr();
+  const weekAgo = new Date(Date.now()-6*864e5);
+  const wa = `${weekAgo.getFullYear()}-${String(weekAgo.getMonth()+1).padStart(2,"0")}-${String(weekAgo.getDate()).padStart(2,"0")}`;
+  document.getElementById("sToday").textContent = items.filter(i=>i.date===today).length;
+  document.getElementById("sWeek").textContent  = items.filter(i=>i.date>=wa).length;
+  document.getElementById("sTotal").textContent = items.length;
+  const up = (D.updated||"").slice(5,16).replace("T"," ");
+  document.getElementById("sUpdated").textContent = up || "--";
+  if (items.some(i=>i.demo)) document.getElementById("demoBar").style.display="block";
+}
+
+/* ---------- 本周综述 ---------- */
+function renderWeekly(){
+  const w = D.weekly;
+  if(!w || !w.body) return;
+  document.getElementById("weeklyBox").style.display="block";
+  document.getElementById("weeklyTitle").textContent = (w.week?`${w.week} · `:"") + (w.title||"本周综述");
+  document.getElementById("weeklyBody").textContent = w.body;
+}
+
+/* ---------- 过滤条 ---------- */
+function renderFilters(){
+  const box = document.getElementById("filters");
+  const q = document.getElementById("q");
+  const counts = {};
+  items.forEach(i=>counts[i.category]=(counts[i.category]||0)+1);
+  const chips = [`<button class="chip on" data-cat="all">全部<em>${items.length}</em></button>`];
+  Object.keys(CAT).forEach(k=>{
+    if(!counts[k]) return;
+    chips.push(`<button class="chip" data-cat="${k}">${CAT[k].name}<em>${counts[k]}</em></button>`);
+  });
+  box.innerHTML = chips.join("") ; // 先放按钮
+  box.appendChild(q);               // 再把搜索框放回末尾
+  box.querySelectorAll(".chip").forEach(c=>{
+    c.onclick = ()=>{
+      box.querySelectorAll(".chip").forEach(x=>x.classList.remove("on"));
+      c.classList.add("on");
+      state.cat = c.dataset.cat;
+      render();
+      window.scrollTo({top:0,behavior:"smooth"});
+    };
+  });
+  q.oninput = e=>{ state.q = e.target.value.trim().toLowerCase(); render(); };
+  if(state.cat!=="all"){
+    const t = box.querySelector(`.chip[data-cat="${state.cat}"]`);
+    if(t){ box.querySelectorAll(".chip").forEach(x=>x.classList.remove("on")); t.classList.add("on"); }
+    else state.cat="all";
+  }
+}
+
+/* ---------- 列表 ---------- */
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));}
+
+function cardHTML(it){
+  const cat = CAT[it.category] ? it.category : "paper";
+  const confCls = it.confidence==="已证实" ? "ok" : (it.confidence==="待核实" ? "warn" : "");
+  const kv = Object.entries(it.metrics||{}).filter(([k,v])=>v!==""&&v!=null)
+    .map(([k,v])=>`<span><i>${esc(k)}</i> ${esc(v)}</span>`).join("");
+  const srcs = (it.sources||[]).filter(s=>s&&s.url)
+    .map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||"原文")}</a><span class="tier">${esc(s.tier||"")}</span>`).join("");
+  const tags = (it.tags||[]).map(t=>`<u>#${esc(t)}</u>`).join("");
+  return `<article class="card" data-cat="${cat}">
+    <div class="meta">
+      <span class="cat ${cat}">${CAT[cat].name}</span>
+      <span class="co">${esc(it.company)}</span>
+      ${it.confidence?`<span class="conf ${confCls}">${esc(it.confidence)}</span>`:""}
+    </div>
+    <h3>${esc(it.title)}</h3>
+    <p class="sum">${esc(it.summary)}</p>
+    ${it.why?`<p class="why"><b>意味着什么 · </b>${esc(it.why)}</p>`:""}
+    ${kv?`<div class="kv">${kv}</div>`:""}
+    <div class="foot">${srcs}<div class="tags">${tags}</div></div>
+  </article>`;
+}
+
+function render(){
+  const list = document.getElementById("list");
+  const q = state.q;
+  const rows = items.filter(it=>{
+    if(state.cat!=="all" && it.category!==state.cat) return false;
+    if(!q) return true;
+    const hay = [it.title,it.company,it.summary,it.why,(it.tags||[]).join(" ")].join(" ").toLowerCase();
+    return hay.includes(q);
+  }).sort((a,b)=> String(b.date).localeCompare(String(a.date)));
+
+  if(!rows.length){
+    list.innerHTML = `<div class="empty">这个筛选条件下没有条目。<br>每天 07:30 由定时任务自动补充。</div>`;
+    return;
+  }
+  let html = "", last = "";
+  rows.forEach(it=>{
+    if(it.date!==last){
+      last = it.date;
+      const d = new Date(it.date+"T00:00:00");
+      const wd = ["日","一","二","三","四","五","六"][d.getDay()] || "";
+      html += `<div class="daylabel"><b>${esc(it.date)}</b> 周${wd}</div>`;
+    }
+    html += cardHTML(it);
+  });
+  list.innerHTML = html;
+}
+
+renderStats(); renderWeekly(); renderFilters(); render();
+</script>
+</body>
+</html>
