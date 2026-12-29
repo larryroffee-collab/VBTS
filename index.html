@@ -147,6 +147,7 @@
       <div class="stat"><b id="sWeek">0</b><i>近 7 天</i></div>
       <div class="stat"><b id="sTotal">0</b><i>累计收录</i></div>
       <div class="stat"><b id="sUpdated">--</b><i>最近更新</i></div>
+      <div class="stat"><b id="sChecked">未记录</b><i>最后巡检</i></div>
     </div>
   </header>
 
@@ -199,6 +200,8 @@ function renderStats(){
   document.getElementById("sTotal").textContent = items.length;
   const up = (D.updated||"").slice(5,16).replace("T"," ");
   document.getElementById("sUpdated").textContent = up || "--";
+  const ck = (D.checked||"").slice(5,16).replace("T"," ");
+  document.getElementById("sChecked").textContent = ck || "未记录";
   if (items.some(i=>i.demo)) document.getElementById("demoBar").style.display="block";
 }
 
