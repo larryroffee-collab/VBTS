@@ -573,10 +573,24 @@ def _wecom_post(url, payload):
 
 
 def send_wecom(summary_text):
-    """企业微信推送，两种方式，优先自建应用：
-    A. 自建应用（推荐，支持主动推送）：.wecom_app.json 存 corpid/secret/agentid/touser
-    B. 群机器人 Webhook：环境变量 WECOM_WEBHOOK 或 .wecom_webhook
-    两者都没有则跳过。凭证一律放未跟踪文件，不进 Git。"""
+    """通知推送，按优先级：Pushplus 微信 → 企业微信自建应用 → 群机器人 Webhook。
+    凭证一律放未跟踪文件（.pushplus_token / .wecom_app.json / .wecom_webhook），不进 Git。"""
+    # 1) Pushplus（微信里收，最简单）
+    pp_file = os.path.join(ROOT, ".pushplus_token")
+    if os.path.exists(pp_file):
+        try:
+            token = open(pp_file, encoding="utf-8").read().strip()
+            body = _wecom_post("https://www.pushplus.plus/send",
+                               {"token": token, "title": "视触觉日报 %s" % TODAY,
+                                "content": summary_text, "template": "markdown"})
+            ok = '"code":200' in body or '"code": 200' in body
+            log("  Pushplus：%s" % body[:200])
+            return ok
+        except Exception as e:  # noqa
+            log("  Pushplus 推送失败：%s" % e)
+            return False
+
+    # 2) 企业微信自建应用
     app_file = os.path.join(ROOT, ".wecom_app.json")
     if os.path.exists(app_file):
         try:

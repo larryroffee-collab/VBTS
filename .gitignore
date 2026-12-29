@@ -4,3 +4,4 @@ scripts/gpt_config.json
 scripts/last_result.json
 __pycache__/
 .wecom_app.json
+.pushplus_token
