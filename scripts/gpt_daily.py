@@ -564,24 +564,52 @@ def git_sync():
     return 0
 
 
+def _wecom_post(url, payload):
+    req = urllib.request.Request(
+        url, data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"}, method="POST")
+    with urllib.request.urlopen(req, timeout=20) as r:
+        return r.read().decode("utf-8", "ignore")
+
+
 def send_wecom(summary_text):
-    """企业微信机器人推送。Webhook 从环境变量 WECOM_WEBHOOK 或 .wecom_webhook 读取。"""
+    """企业微信推送，两种方式，优先自建应用：
+    A. 自建应用（推荐，支持主动推送）：.wecom_app.json 存 corpid/secret/agentid/touser
+    B. 群机器人 Webhook：环境变量 WECOM_WEBHOOK 或 .wecom_webhook
+    两者都没有则跳过。凭证一律放未跟踪文件，不进 Git。"""
+    app_file = os.path.join(ROOT, ".wecom_app.json")
+    if os.path.exists(app_file):
+        try:
+            conf = json.load(open(app_file, encoding="utf-8"))
+            tok_url = ("https://qyapi.weixin.qq.com/cgi-bin/gettoken?corpid=%s&corpsecret=%s"
+                       % (conf["corpid"], conf["secret"]))
+            with urllib.request.urlopen(tok_url, timeout=20) as r:
+                tok = json.loads(r.read().decode("utf-8", "ignore"))
+            if tok.get("errcode") != 0:
+                log("  企业微信取 access_token 失败：%s" % tok)
+                return False
+            payload = {"touser": conf.get("touser", "@all"),
+                       "msgtype": "text", "agentid": int(conf["agentid"]),
+                       "text": {"content": summary_text}, "safe": 0}
+            body = _wecom_post("https://qyapi.weixin.qq.com/cgi-bin/message/send?access_token=%s"
+                               % tok["access_token"], payload)
+            log("  企业微信（自建应用）：%s" % body[:200])
+            return json.loads(body).get("errcode") == 0
+        except Exception as e:  # noqa
+            log("  企业微信自建应用推送失败：%s" % e)
+            return False
+
     hook = os.environ.get("WECOM_WEBHOOK", "").strip()
     hook_file = os.path.join(ROOT, ".wecom_webhook")
     if not hook and os.path.exists(hook_file):
         hook = open(hook_file, encoding="utf-8").read().strip()
     if not hook:
-        log("  企业微信：未配置 Webhook，跳过推送")
+        log("  企业微信：未配置推送凭证，跳过推送")
         return False
-    payload = {"msgtype": "text", "text": {"content": summary_text}}
     try:
-        req = urllib.request.Request(
-            hook, data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json"}, method="POST")
-        with urllib.request.urlopen(req, timeout=15) as r:
-            body = r.read().decode("utf-8", "ignore")
-        log("  企业微信：%s" % body[:200])
-        return '"errcode":0' in body or '"errcode": 0' in body
+        body = _wecom_post(hook, {"msgtype": "text", "text": {"content": summary_text}})
+        log("  企业微信（群机器人）：%s" % body[:200])
+        return json.loads(body).get("errcode") == 0
     except Exception as e:  # noqa
         log("  企业微信推送失败：%s" % e)
         return False
