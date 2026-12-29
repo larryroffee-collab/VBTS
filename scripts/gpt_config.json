@@ -1,0 +1,11 @@
+{
+  "base_url": "https://api.deepseek.com/v1",
+  "api_key": "sk-12b97c251be947fd9fd5d67a2a024037",
+  "model": "deepseek-flash",
+  "json_mode": true,
+  "temperature": 0.2,
+  "max_tokens": 6000,
+  "max_candidates": 24,
+  "page_chars": 1400,
+  "run_sync": true
+}
