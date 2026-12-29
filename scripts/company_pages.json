@@ -1,0 +1,12 @@
+{
+  "_说明": "目标公司官网白名单。enabled=true 的站点每天抓一次新闻/发布类链接，交给模型判断是否为近 48 小时事件。注意：帕西尼、戴盟、千觉等官网是 JS 单页应用，直接抓 HTML 拿不到文章列表，只能人工在 news_url 里填真实新闻页地址后再开。加公司：复制一行改 name/url 即可。",
+  "pages": [
+    { "name": "汉威科技", "url": "https://hanwei.cn", "enabled": true },
+    { "name": "坤维科技", "url": "https://www.kunweitech.com/", "enabled": true },
+    { "name": "Tacterion", "url": "https://www.tacterion.com/", "enabled": true },
+    { "name": "GelSight", "url": "https://www.gelsight.ai/", "enabled": false, "note": "首页无文章列表，需填 news_url" },
+    { "name": "帕西尼", "url": "https://www.paxini.com/cn/", "enabled": false, "note": "JS 单页应用，需填 news_url", "news_url": "" },
+    { "name": "戴盟", "url": "https://daimonrobot.com", "enabled": false, "note": "JS 单页应用，需填 news_url", "news_url": "" },
+    { "name": "鑫精诚", "url": "http://www.xjc-sensor.com/", "enabled": false, "note": "首页无文章列表，需填 news_url" }
+  ]
+}
