@@ -10,6 +10,7 @@
 
 window.DIGEST = {
   "updated": "2026-12-28T17:57:02+08:00",
+  "checked": null,
   "items": [
     {
       "id": "2026-12-27-naver-opengraphlabs",
