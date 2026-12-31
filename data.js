@@ -9,9 +9,64 @@
  * ============================================================ */
 
 window.DIGEST = {
-  "updated": "2026-12-29T14:56:35+08:00",
-  "checked": "2026-12-30T09:31:36+08:00",
+  "updated": "2026-12-31T09:33:49+08:00",
+  "checked": "2026-12-31T09:33:49+08:00",
   "items": [
+    {
+      "id": "2026-12-28-arxiv-egotui",
+      "date": "2026-12-28",
+      "category": "paper",
+      "company": "arXiv 2612.44148v1（EgoTUI）",
+      "title": "arXiv 公开 EgoTUI：从人类第一视角视频构建人形机器人触觉通用接口",
+      "summary": "2026-12-28，arXiv 上线编号 2612.44148v1 的论文《EgoTUI: Egocentric Tactile Universal Interface from Human to Humanoid》。摘要指出：第一视角人类视频可规模化获取灵巧操作数据，但缺乏高维触觉感知；平行夹爪与笨重视触觉传感器使徒手采集数据不可行。论文据此提出触觉通用接口方案，现有证据只给出公开日期与编号，摘录中未出现分辨率、阵列规模等具体指标数字。",
+      "why": "这篇工作把人手第一视角采集与触觉接口打通，等于给「戴手套采数据」和「夹爪上装视触觉传感器」之外开出第三条路。做视触觉器件的人应第一时间读它的触觉维度定义与标定方式：如果下游接受低维接触标签，阵列器件的成本与封装优势会被放大；如果要求高维接触图像，笨重视触觉传感器仍是采集端标配，需评估能否做成可穿戴形态回应这条路线。",
+      "metrics": {
+        "arXiv 编号": "2612.44148v1",
+        "公开日期": "2026-12-28"
+      },
+      "sources": [
+        {
+          "title": "EgoTUI: Egocentric Tactile Universal Interface from Human to Humanoid（arXiv，2026-12-28）",
+          "url": "http://arxiv.org/abs/2612.44148v1",
+          "tier": "A"
+        }
+      ],
+      "confidence": "单一来源",
+      "tags": [
+        "触觉数据采集",
+        "第一视角视频",
+        "人形机器人",
+        "arXiv"
+      ]
+    },
+    {
+      "id": "2026-12-26-arxiv-feel2improve",
+      "date": "2026-12-26",
+      "category": "paper",
+      "company": "arXiv 2612.42851v1（Feel2Improve）",
+      "title": "arXiv 公开 Feel2Improve：用强化学习精修提升视触觉扩散策略的触觉利用率",
+      "summary": "2026-12-26，arXiv 上线编号 2612.42851v1 的论文《Feel2Improve: Understanding RL Refinement of Visuotactile Diffusion Policies》。摘要指出视触觉传感器能提供丰富接触信息，但模仿学习得到的视触觉策略在以视觉为主的装配任务中可能并未充分利用这些触觉反馈，论文考察强化学习精修能否提高触觉反馈的利用率。证据仅为摘要，未披露成功率等具体数值；该条发生在 48 小时窗口之外，因属论文公开予以保留并标明日期。",
+      "why": "这条直指视触觉器件落地的核心痛点：策略不用触觉，器件做得再好也卖不动。做器件的人应把它当作对下游的问询清单——模型需要什么样的接触信号（力值、分布、滑移、时序采样率）才愿意用；据此反推阵列布局与采样率规格，甚至可以主动提供带触觉标注的装配基准，把「模型不用触觉」的结论从自己产品身上摘掉。",
+      "metrics": {
+        "arXiv 编号": "2612.42851v1",
+        "公开日期": "2026-12-26"
+      },
+      "sources": [
+        {
+          "title": "Feel2Improve: Understanding RL Refinement of Visuotactile Diffusion Policies（arXiv，2026-12-26）",
+          "url": "http://arxiv.org/abs/2612.42851v1",
+          "tier": "A"
+        }
+      ],
+      "confidence": "单一来源",
+      "tags": [
+        "视触觉",
+        "强化学习",
+        "扩散策略",
+        "装配",
+        "arXiv"
+      ]
+    },
     {
       "id": "2026-12-24-arxiv-触觉控制处理器",
       "date": "2026-12-24",
